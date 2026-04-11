@@ -71,7 +71,7 @@ const config: Config = {
         },
         {to: '/blog', label: 'Blog', position: 'left'},
         {
-          href: 'https://github.com/YOUR_GITHUB_USERNAME/tmf-openapi-docs',
+          href: 'https://github.com/Nitesh123-Nits/tmf-openapi-docs',
           label: 'GitHub',
           position: 'right',
         },
@@ -111,7 +111,7 @@ const config: Config = {
           items: [
             {
               label: 'GitHub',
-              href: 'https://github.com/YOUR_GITHUB_USERNAME/tmf-openapi-docs',
+              href: 'https://github.com/Nitesh123-Nits/tmf-openapi-docs',
             },
           ],
         },

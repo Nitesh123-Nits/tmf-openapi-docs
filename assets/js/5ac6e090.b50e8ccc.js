@@ -1,1 +1,0 @@
-"use strict";(self.webpackChunktmf_docs=self.webpackChunktmf_docs||[]).push([["151"],{4796(e){e.exports=JSON.parse('{"metadata":{"permalink":"/tmf-openapi-docs/blog","page":1,"postsPerPage":10,"totalPages":1,"totalCount":4,"blogDescription":"Blog","blogTitle":"Blog"}}')}}]);

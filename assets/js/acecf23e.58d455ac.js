@@ -1,1 +1,0 @@
-"use strict";(self.webpackChunktmf_docs=self.webpackChunktmf_docs||[]).push([["220"],{1912(s){s.exports=JSON.parse('{"blogBasePath":"/tmf-openapi-docs/blog","blogTitle":"Blog","authorsListPath":"/tmf-openapi-docs/blog/authors"}')}}]);

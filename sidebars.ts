@@ -20,7 +20,11 @@ const sidebars: SidebarsConfig = {
       label: 'Standards',
       items: ['design-guidelines', 'common-apis'],
     },
-    'implementation-guide',
+    {
+      type: 'category',
+      label: 'Implementation',
+      items: ['implementation-guide', 'module-management'],
+    },
   ],
 };
 

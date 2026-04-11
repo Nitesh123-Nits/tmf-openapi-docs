@@ -16,7 +16,7 @@ function HomepageHeader() {
         <Heading as="h1" className="hero__title">
           TMF Open API Portal
         </Heading>
-        <p className="hero__subtitle">Standardizing Telecom with Modular Spring Boot Architecture</p>
+        <p className="hero__subtitle">The One-Stop Hub for TMF Standards, Modular Architecture, and Enterprise Learning</p>
         <div className={styles.buttons}>
           <Link
             className="button button--secondary button--lg"

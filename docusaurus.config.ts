@@ -88,20 +88,24 @@ const config: Config = {
               to: '/docs/intro',
             },
             {
+              label: 'Design Guidelines',
+              to: '/docs/design-guidelines',
+            },
+            {
               label: 'Implementation Guide',
               to: '/docs/implementation-guide',
             },
           ],
         },
         {
-          title: 'Standards',
+          title: 'Community & Standards',
           items: [
             {
-              label: 'TM Forum',
+              label: 'TM Forum Official',
               href: 'https://www.tmforum.org/',
             },
             {
-              label: 'Open APIs',
+              label: 'Open API Table',
               href: 'https://www.tmforum.org/open-apis/',
             },
           ],
@@ -109,6 +113,10 @@ const config: Config = {
         {
           title: 'More',
           items: [
+            {
+              label: 'Blog',
+              to: '/blog',
+            },
             {
               label: 'GitHub',
               href: 'https://github.com/Nitesh123-Nits/tmf-openapi-docs',

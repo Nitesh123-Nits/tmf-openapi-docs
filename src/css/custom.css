@@ -6,18 +6,18 @@
 
 /* You can override the default Infima variables here. */
 :root {
-  --ifm-color-primary: #00a8ff;
-  --ifm-color-primary-dark: #0097e6;
-  --ifm-color-primary-darker: #008cd4;
-  --ifm-color-primary-darkest: #0073ae;
-  --ifm-color-primary-light: #1ab2ff;
-  --ifm-color-primary-lighter: #26b8ff;
-  --ifm-color-primary-lightest: #4dc4ff;
+  --ifm-color-primary: #0070f3;
+  --ifm-color-primary-dark: #0060d9;
+  --ifm-color-primary-darker: #005bc7;
+  --ifm-color-primary-darkest: #004ba5;
+  --ifm-color-primary-light: #3291ff;
+  --ifm-color-primary-lighter: #489eff;
+  --ifm-color-primary-lightest: #79bdff;
   --ifm-code-font-size: 95%;
   --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.1);
+  --portal-glass: rgba(255, 255, 255, 0.7);
 }
 
-/* For readability concerns, you should choose a lighter palette in dark mode. */
 [data-theme='dark'] {
   --ifm-color-primary: #00d2ff;
   --ifm-color-primary-dark: #00bdef;
@@ -27,16 +27,53 @@
   --ifm-color-primary-lighter: #26deff;
   --ifm-color-primary-lightest: #4de6ff;
   --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
+  --portal-glass: rgba(23, 23, 23, 0.8);
 }
 
 .navbar {
   box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  background: var(--portal-glass);
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  position: sticky;
+  top: 0;
+  z-index: 100;
 }
 
 .hero {
-  background: linear-gradient(135deg, #001f3f 0%, #004080 100%);
+  background: radial-gradient(circle at top left, #001f3f 0%, #000c18 100%);
   color: white;
+  padding: 6rem 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(0, 112, 243, 0.1) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.button--secondary {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(4px);
+  transition: all 0.3s ease;
+}
+
+.button--secondary:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+}
+
+h1, h2, h3 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }

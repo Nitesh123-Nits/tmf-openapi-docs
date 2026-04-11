@@ -1,19 +1,79 @@
-facebook:
-  label: Facebook
-  permalink: /facebook
-  description: Facebook tag description
+spring-boot:
+  label: Spring Boot
+  permalink: /spring-boot
+  description: Technical guides and best practices for Spring Boot development.
 
-hello:
-  label: Hello
-  permalink: /hello
-  description: Hello tag description
+architecture:
+  label: Architecture
+  permalink: /architecture
+  description: Architectural patterns and design principles.
 
-docusaurus:
-  label: Docusaurus
-  permalink: /docusaurus
-  description: Docusaurus tag description
+microservices:
+  label: Microservices
+  permalink: /microservices
+  description: Building and managing distributed microservices.
 
-hola:
-  label: Hola
-  permalink: /hola
-  description: Hola tag description
+modularity:
+  label: Modularity
+  permalink: /modularity
+  description: Principles of modular design in software.
+
+tmf:
+  label: TM Forum
+  permalink: /tmf
+  description: TM Forum Open API standards and implementations.
+
+open-api:
+  label: Open API
+  permalink: /open-api
+  description: OpenAPI specifications and documentation.
+
+mapping:
+  label: Mapping
+  permalink: /mapping
+  description: Technical mapping between different data models.
+
+best-practices:
+  label: Best Practices
+  permalink: /best-practices
+  description: Recommended practices for professional software engineering.
+
+observability:
+  label: Observability
+  permalink: /observability
+  description: Monitoring, logging, and tracing in modern applications.
+
+error-handling:
+  label: Error Handling
+  permalink: /error-handling
+  description: Strategies for consistent and robust error management.
+
+logging:
+  label: Logging
+  permalink: /logging
+  description: Structured and efficient logging techniques.
+
+prometheus:
+  label: Prometheus
+  permalink: /prometheus
+  description: Monitoring and alerting using Prometheus.
+
+testing:
+  label: Testing
+  permalink: /testing
+  description: Unit, integration, and end-to-end testing strategies.
+
+junit:
+  label: JUnit
+  permalink: /junit
+  description: Testing Java applications with JUnit.
+
+mockito:
+  label: Mockito
+  permalink: /mockito
+  description: Mocking frameworks for Java testing.
+
+testcontainers:
+  label: Testcontainers
+  permalink: /testcontainers
+  description: Integration testing with real Docker containers.

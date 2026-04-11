@@ -1,0 +1,127 @@
+---
+slug: testing-modular-microservices
+title: "The Quality Engine: Advanced Testing for Modular Spring Boot"
+authors: [tmf-architect]
+tags: [spring-boot, testing, junit, mockito, testcontainers]
+---
+
+Building a complex, modular application is only half the battle. Ensuring it stays stable as it evolves requires a sophisticated testing strategy. This guide moves beyond simple unit tests to explore integration and architectural testing.
+
+{/* truncate */}
+
+## The Testing Pyramid
+
+For modular Spring Boot applications, we follow a pyramid that ensures speed where possible and reliability where it counts:
+
+1.  **Unit Tests (Fast)**: Testing individual classes with Mockito.
+2.  **Slicing Tests (Medium)**: Testing specific layers (e.g., `@DataJpaTest` or `@WebMvcTest`).
+3.  **Integration Tests (Solid)**: Testing module interactions with **Testcontainers**.
+4.  **Contract Tests (Reliable)**: Ensuring producers and consumers stay in sync.
+
+## 1. Effective Slicing with `@WebMvcTest`
+
+Don't load the whole application context just to test a Controller. Use `@WebMvcTest` to focus only on the web layer.
+
+```java
+@WebMvcTest(ProductOrderController.class)
+class ProductOrderControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockBean
+    private OrderService orderService;
+
+    @Test
+    void shouldCreateOrder() throws Exception {
+        mockMvc.perform(post("/tmf-api/productOrder")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\": \"Enterprise Cloud\"}"))
+                .andExpect(status().isCreated());
+    }
+}
+```
+
+## 2. Real Integration with Testcontainers
+
+H2 is great, but it's not PostgreSQL. **Testcontainers** allows you to run your tests against real Docker containers, ensuring your JPA queries and JSONB operations work exactly as they will in production.
+
+```java
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@Testcontainers
+class OrderIntegrationTest {
+
+    @Container
+    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine");
+
+    @DynamicPropertySource
+    static void configureProperties(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", postgres::getJdbcUrl);
+        registry.add("spring.datasource.username", postgres::getUsername);
+        registry.add("spring.datasource.password", postgres::getPassword);
+    }
+
+    @Autowired
+    private OrderRepository repository;
+
+    @Test
+    void shouldPersistOrderWithJsonCharacteristics() {
+        // Test real DB persistence here
+    }
+}
+```
+
+## 3. Mocking Between Modules
+
+When testing the `Billing` module, you don't want to run the full `Catalog` infrastructure. Use Mockito to simulate the behavior of internal module dependencies.
+
+```java
+@ExtendWith(MockitoExtension.class)
+class BillingServiceTest {
+
+    @Mock
+    private CatalogClient catalogClient;
+
+    @InjectMocks
+    private BillingService billingService;
+
+    @Test
+    void shouldCalculateTaxForProduct() {
+        when(catalogClient.getPrice("P123")).thenReturn(new Price(100.0));
+        
+        double total = billingService.calculateTotal("P123");
+        
+        assertEquals(115.0, total); // assuming 15% tax
+    }
+}
+```
+
+## 4. Consumer-Driven Contract Testing (Pact)
+
+In a TMF ecosystem, many services consume each other's APIs. If Service A changes its JSON response, Service B breaks. **Pact** allows you to define a contract that is verified on every build.
+
+1.  **Consumer**: Defines the expected response.
+2.  **Provider**: Verifies that it still produces that response.
+
+## 5. Architectural Verification
+
+As discussed in our first post, survival of modularity depends on boundaries. Use **ArchUnit** to ensure developers don't accidentally import a "Private" class from another module.
+
+```java
+@Test
+void billingShouldNotDependOnCatalogInternals() {
+    noClasses().that().resideInAPackage("..billing..")
+               .should().dependOnClassesThat().resideInAPackage("..catalog.internal..");
+}
+```
+
+## Summary: One Stop Solution
+
+A robust testing strategy is the "safety net" that allows you to refactor and ship with confidence. 
+
+- Use **Mockito** for logic.
+- Use **Slicing** for layers.
+- Use **Testcontainers** for reality.
+- Use **ArchUnit** for structure.
+
+This concludes our TMF & Spring Boot One-Stop Guide series. Start your project today with a strong architectural foundation and a comprehensive testing suite!

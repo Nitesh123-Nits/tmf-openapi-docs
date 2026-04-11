@@ -1,0 +1,136 @@
+---
+slug: modular-spring-boot-architecture
+title: "Mastering Modular Spring Boot: A Guide to Scalable Architecture"
+authors: [tmf-architect]
+tags: [spring-boot, architecture, microservices, modularity]
+---
+
+In the landscape of modern enterprise software, the debate between **Monolithic** and **Microservices** often misses a critical middle ground: **Modular Monoliths**. This guide explores how to build a scalable, maintainable Spring Boot application using modularity principles.
+
+{/* truncate */}
+
+## Why Modularity?
+
+A typical "spaghetti" monolith eventually becomes a bottleneck. However, jumping straight to full microservices introduces significant operational overhead (distributed transactions, service discovery, etc.). Modularity allows you to:
+
+1.  **Enforce Boundaries**: Ensure that a change in the `Billing` module doesn't break `ProductCatalog`.
+2.  **Parallel Development**: Teams can work on separate modules with minimal merge conflicts.
+3.  **Path to Microservices**: A well-structured modular application can be split into microservices in hours, not months.
+
+## Structuring Your Project
+
+The most effective way to implement modularity in Spring Boot is through **Maven Multi-Module** or **Spring Modulith**.
+
+### 1. Maven Multi-Module Setup
+
+Here is a standard `pom.xml` structure for a modular project:
+
+```xml
+<project>
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>com.tmf.portal</groupId>
+    <artifactId>modular-portal</artifactId>
+    <version>1.0.0</version>
+    <packaging>pom</packaging>
+
+    <modules>
+        <module>common-utils</module>
+        <module>product-catalog</module>
+        <module>billing-service</module>
+        <module>api-gateway</module>
+    </modules>
+
+    <dependencies>
+        <!-- Shared dependencies like Spring Boot Starter Web -->
+    </dependencies>
+</project>
+```
+
+### 2. Spring Modulith: The Modern Approach
+
+[Spring Modulith](https://spring.io/projects/spring-modulith) allows you to define modules within a single JAR while enforcing architectural rules.
+
+#### Best Practice: Define Your Domain
+Each package under `src/main/java/com/example/app` represents a module.
+
+```java
+package com.tmf.portal.catalog;
+
+import org.springframework.stereotype.Service;
+
+@Service
+public class ProductService {
+    // Only public methods here are accessible by other modules
+    public void createProduct(ProductDTO dto) { ... }
+}
+```
+
+## Communication Between Modules
+
+To maintain loose coupling, avoid direct dependency injection between modules where possible. Instead, use **Application Events**.
+
+### Example: Emitting an Event
+
+When a product is created, we want the billing module to update its cache.
+
+```java
+package com.tmf.portal.catalog;
+
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+public class ProductService {
+    private final ApplicationEventPublisher events;
+
+    @Transactional
+    public void createProduct(ProductDTO dto) {
+        // Business logic...
+        events.publishEvent(new ProductCreatedEvent(dto.getId()));
+    }
+}
+```
+
+### Example: Handling an Event
+
+```java
+package com.tmf.portal.billing;
+
+import org.springframework.modulith.events.ApplicationModuleListener;
+import org.springframework.stereotype.Component;
+
+@Component
+public class BillingEventHandler {
+
+    @ApplicationModuleListener
+    public void onProductCreated(ProductCreatedEvent event) {
+        // Update billing internal state
+        System.out.println("Processing billing for new product: " + event.id());
+    }
+}
+```
+
+## Verifying Architectural Integrity
+
+Spring Modulith can automatically generate documentation and verify that no module is "leaking" internal details to another.
+
+```java
+class ArchitectureTests {
+    ApplicationModules modules = ApplicationModules.of(PortalApplication.class);
+
+    @Test
+    void verifyModularity() {
+        modules.verify();
+    }
+}
+```
+
+## Conclusion
+
+Modularity isn't just a design choice; it's a strategic advantage. By structuring your Spring Boot applications with clear boundaries and event-driven communication, you build systems that are agile enough for today and robust enough for tomorrow.
+
+---
+
+**Next Steps**: Stay tuned for our next guide where we'll discuss **Standardizing Telecom APIs with TM Forum**.

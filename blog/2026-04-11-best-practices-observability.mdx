@@ -1,0 +1,136 @@
+---
+slug: best-practices-observability
+title: "Beyond the Logs: Observability & Error Handling in Spring Boot"
+authors: [tmf-architect]
+tags: [spring-boot, observability, error-handling, logging, prometheus]
+---
+
+In a distributed microservices environment, knowing *what* happened is good, but knowing *why* and *where* it happened is essential. This guide covers the essential best practices for building observable and resilient Spring Boot services.
+
+{/* truncate */}
+
+## 1. Centralized Error Handling
+
+Don't scatter `try-catch` blocks across your controllers. Use a `@ControllerAdvice` to handle exceptions globally and ensure consistent TMF-compliant error messages.
+
+### The Global Exception Handler
+
+```java
+@RestControllerAdvice
+@Slf4j
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public TmfError handleNotFound(ResourceNotFoundException ex) {
+        log.error("Resource not found: {}", ex.getMessage());
+        return TmfError.builder()
+                .code("ERR-404")
+                .reason("Resource Not Found")
+                .message(ex.getMessage())
+                .status("404")
+                .build();
+    }
+
+    @ExceptionHandler(Exception.class)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    public TmfError handleGeneric(Exception ex) {
+        log.error("Unexpected error occurred", ex);
+        return TmfError.builder()
+                .code("ERR-500")
+                .reason("Internal Server Error")
+                .message("A technician has been notified.")
+                .status("500")
+                .build();
+    }
+}
+```
+
+## 2. Structured Logging with SLF4J and Logback
+
+Standard text logs are hard for machines (ELK/Splunk) to parse. Use **JSON logging** to include trace IDs, span IDs, and user context.
+
+### Logback JSON Configuration
+
+Add `logback-spring.xml` to your resources:
+
+```xml
+<configuration>
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+    <appender name="jsonConsole" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <fieldNames>
+                <timestamp>time</timestamp>
+                <message>msg</message>
+            </fieldNames>
+        </encoder>
+    </appender>
+    <root level="INFO">
+        <appender-ref ref="jsonConsole"/>
+    </root>
+</configuration>
+```
+
+## 3. Metrics with Micrometer & Prometheus
+
+Spring Boot Actuator integrates seamlessly with **Micrometer**. Expose custom metrics to track business KPIs, like "Total Product Orders Processed".
+
+### Custom Business Metric
+
+```java
+@Service
+public class OrderService {
+    private final Counter orderCounter;
+
+    public OrderService(MeterRegistry registry) {
+        this.orderCounter = Counter.builder("tmf.orders.total")
+                .description("Total Number of Product Orders")
+                .tag("status", "created")
+                .register(registry);
+    }
+
+    public void createOrder(OrderDTO dto) {
+        // Business logic...
+        orderCounter.increment();
+    }
+}
+```
+
+## 4. Distributed Tracing
+
+In a modular or microservice setup, use **Micrometer Tracing** (formerly Spring Cloud Sleuth) to pass `Correlation-ID` across horizontal boundaries.
+
+### How it works:
+1. Service A calls Service B.
+2. Service A includes `X-B3-TraceId` in headers.
+3. Every log message in both services includes the same ID.
+4. You can search for one ID in Kibana and see the entire flow.
+
+## 5. Health Checks and Self-Healing
+
+Actuator's `/health` endpoint shouldn't just return `UP`. It should reflect the status of dependent services like databases and message brokers.
+
+### Custom Health Indicator
+
+```java
+@Component
+public class ExternalApiHealthIndicator implements HealthIndicator {
+
+    @Override
+    public Health health() {
+        boolean isUp = checkExternalApi(); // Ping remote server
+        if (isUp) {
+            return Health.up().withDetail("api", "Operational").build();
+        }
+        return Health.down().withDetail("api", "Timeout").build();
+    }
+}
+```
+
+## Conclusion
+
+Observability is not an "add-on"—it's a core feature. By implementing structured logging, custom metrics, and global error handling from day one, you reduce your Mean Time to Recovery (MTTR) and build systems that are truly production-ready.
+
+---
+
+**Next Up**: In our final guide, we’ll look at **Effective Testing Strategies** for these complex modular applications.
